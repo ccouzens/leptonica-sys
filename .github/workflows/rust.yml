@@ -144,7 +144,7 @@ jobs:
         with:
           release: "14"
           prepare: |
-            pkg update -y
+            pkg update
             pkg install -y pkgconf rust llvm leptonica
           run: |
             LLVM_DIR="$(ls -d /usr/local/llvm*/lib 2>/dev/null | head -n 1)"
