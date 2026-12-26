@@ -2,14 +2,16 @@
 name = "leptonica-sys"
 version = "0.4.11"
 authors = ["Chris Couzens <ccouzens@gmail.com>"]
-edition = "2018"
+edition = "2024"
+rust-version = "1.85"
 links = "lept"
 build = "build.rs"
 description = "FFI bindings for Leptonica"
 license = "MIT"
 repository = "https://github.com/ccouzens/leptonica-sys"
 keywords = ["leptonica"]
-categories = ["api-bindings", "multimedia::images"]
+categories = ["external-ffi-bindings", "multimedia::images"]
+exclude = [".github/", ".gitignore", "test image.png"]
 
 [build-dependencies]
 bindgen = "0.73.2"
