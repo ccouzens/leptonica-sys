@@ -1,11 +1,5 @@
-extern crate bindgen;
-
 use std::env;
 use std::path::PathBuf;
-#[cfg(windows)]
-use vcpkg;
-
-// const MINIMUM_LEPT_VERSION: &str = "1.80.0";
 
 #[cfg(windows)]
 fn find_leptonica_system_lib() -> Option<String> {
@@ -53,11 +47,8 @@ fn find_leptonica_system_lib() -> Option<String> {
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
 fn find_leptonica_system_lib() -> Option<String> {
     let pk = pkg_config::Config::new().probe("lept").unwrap();
-    // Tell cargo to tell rustc to link the system proj shared library.
-    println!("cargo:rustc-link-search=native={:?}", pk.link_paths[0]);
-    println!("cargo:rustc-link-lib={}", pk.libs[0]);
 
-    let mut include_path = pk.include_paths[0].clone();
+    let mut include_path = pk.include_paths.first()?.clone();
     if include_path.ends_with("leptonica") {
         include_path.pop();
     }
@@ -84,7 +75,10 @@ fn main() {
         bindings = bindings.clang_arg(format!("-I{}", include_path));
     }
 
-    bindings = bindings.blocklist_type("max_align_t");
+    bindings = bindings
+        .allowlist_file(r".*[/\\]leptonica[/\\].*\.h")
+        .allowlist_function("free")
+        .blocklist_type("max_align_t");
 
     let bindings = bindings
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))

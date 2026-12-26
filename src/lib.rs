@@ -2,7 +2,6 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(clippy::all)]
-#![allow(suspicious_runtime_symbol_definitions)]
 
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
@@ -13,7 +12,7 @@ mod tests {
     #[test]
     fn image_size() {
         unsafe {
-            let image = pixRead(b"../test image.png\0".as_ptr().cast());
+            let image = pixRead(c"test image.png".as_ptr());
             assert_eq!(pixGetWidth(image), 1000);
             assert_eq!(pixGetHeight(image), 500);
             pixFreeData(image);
