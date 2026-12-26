@@ -77,7 +77,6 @@ fn main() {
 
     bindings = bindings
         .allowlist_file(r".*[/\\]leptonica[/\\].*\.h")
-        .allowlist_function("free")
         .blocklist_type("max_align_t");
 
     let bindings = bindings
