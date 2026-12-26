@@ -35,12 +35,7 @@ sudo pacman -S leptonica clang pkgconf
 ### macOS (Homebrew)
 
 ```bash
-brew install leptonica pkg-config llvm
-BREW_PREFIX="$(brew --prefix)"
-export PKG_CONFIG_PATH="$BREW_PREFIX/opt/leptonica/lib/pkgconfig"
-export LLVM_CONFIG_PATH="$BREW_PREFIX/opt/llvm/bin/llvm-config"
-export LIBCLANG_PATH="$BREW_PREFIX/opt/llvm/lib"
-export BINDGEN_EXTRA_CLANG_ARGS="-I$BREW_PREFIX/include"
+brew install leptonica pkg-config
 ```
 
 ### FreeBSD
@@ -48,8 +43,6 @@ export BINDGEN_EXTRA_CLANG_ARGS="-I$BREW_PREFIX/include"
 ```bash
 pkg install pkgconf llvm leptonica
 ```
-
-If `clang-sys` cannot find `libclang.so`, set `LIBCLANG_PATH` to your installed LLVM `lib` directory (e.g. `/usr/local/llvm*/lib`).
 
 ### Android (Termux)
 
