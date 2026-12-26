@@ -78,10 +78,10 @@ For statically linked libraries:
 SET RUSTFLAGS=-Ctarget-feature=+crt-static
 ```
 
-If you prefer to compile Leptonica yourself (for example, when using `clang-cl.exe`), set `LEPTONICA_INCLUDE_PATH`, `LEPTONICA_LINK_PATHS`, and `LEPTONICA_LINK_LIBS`:
+If you prefer to compile Leptonica yourself (for example, when using `clang-cl.exe`), set `LEPTONICA_INCLUDE_PATHS`, `LEPTONICA_LINK_PATHS`, and `LEPTONICA_LINK_LIBS` (comma-separated):
 
 ```cmd
-set LEPTONICA_INCLUDE_PATH=D:\leptonica\build\include
+set LEPTONICA_INCLUDE_PATHS=D:\leptonica\build\include
 set LEPTONICA_LINK_PATHS=D:\leptonica\build\lib
 set LEPTONICA_LINK_LIBS=leptonica-1.83.0
 ```

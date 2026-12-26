@@ -2,7 +2,8 @@ use std::env;
 use std::path::PathBuf;
 
 #[cfg(windows)]
-fn find_leptonica_system_lib() -> Option<String> {
+fn find_leptonica_system_lib() -> Vec<String> {
+    println!("cargo:rerun-if-env-changed=LEPTONICA_INCLUDE_PATHS");
     println!("cargo:rerun-if-env-changed=LEPTONICA_INCLUDE_PATH");
     println!("cargo:rerun-if-env-changed=LEPTONICA_LINK_PATHS");
     println!("cargo:rerun-if-env-changed=LEPTONICA_LINK_LIBS");
@@ -10,21 +11,26 @@ fn find_leptonica_system_lib() -> Option<String> {
     let vcpkg = || {
         let lib = vcpkg::Config::new().find_package("leptonica").unwrap();
 
-        let include = lib
-            .include_paths
+        lib.include_paths
             .iter()
-            .map(|x| x.to_string_lossy())
-            .collect::<String>();
-        Some(include)
+            .map(|x| x.to_string_lossy().into_owned())
+            .collect()
     };
 
-    let include_path = env::var("LEPTONICA_INCLUDE_PATH").ok();
+    let include_paths = env::var("LEPTONICA_INCLUDE_PATHS").ok().or_else(|| {
+        let legacy = env::var("LEPTONICA_INCLUDE_PATH").ok()?;
+        println!(
+            "cargo:warning=LEPTONICA_INCLUDE_PATH is deprecated; use LEPTONICA_INCLUDE_PATHS instead"
+        );
+        Some(legacy)
+    });
+    let include_paths = include_paths.as_deref().map(|x| x.split(','));
     let link_paths = env::var("LEPTONICA_LINK_PATHS").ok();
     let link_paths = link_paths.as_deref().map(|x| x.split(','));
     let link_libs = env::var("LEPTONICA_LINK_LIBS").ok();
     let link_libs = link_libs.as_deref().map(|x| x.split(','));
-    if let (Some(include_path), Some(link_paths), Some(link_libs)) =
-        (include_path, link_paths, link_libs)
+    if let (Some(include_paths), Some(link_paths), Some(link_libs)) =
+        (include_paths, link_paths, link_libs)
     {
         for link_path in link_paths {
             println!("cargo:rustc-link-search={}", link_path)
@@ -34,7 +40,7 @@ fn find_leptonica_system_lib() -> Option<String> {
             println!("cargo:rustc-link-lib={}", link_lib)
         }
 
-        Some(include_path)
+        include_paths.map(|x| x.to_string()).collect()
     } else {
         vcpkg()
     }
@@ -45,14 +51,20 @@ fn find_leptonica_system_lib() -> Option<String> {
 // if you change install path(--prefix) to `configure` script.
 // set `export PKG_CONFIG_PATH=/path-to-lib/pkgconfig` before.
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "freebsd"))]
-fn find_leptonica_system_lib() -> Option<String> {
-    let pk = pkg_config::Config::new().probe("lept").unwrap();
-
-    let mut include_path = pk.include_paths.first()?.clone();
-    if include_path.ends_with("leptonica") {
-        include_path.pop();
-    }
-    Some(include_path.to_str().unwrap().into())
+fn find_leptonica_system_lib() -> Vec<String> {
+    pkg_config::Config::new()
+        .probe("lept")
+        .unwrap()
+        .include_paths
+        .iter()
+        .cloned()
+        .map(|mut include_path| {
+            if include_path.ends_with("leptonica") {
+                include_path.pop();
+            }
+            include_path.to_string_lossy().into_owned()
+        })
+        .collect()
 }
 
 #[cfg(all(
@@ -61,9 +73,9 @@ fn find_leptonica_system_lib() -> Option<String> {
     not(target_os = "linux"),
     not(target_os = "freebsd")
 ))]
-fn find_leptonica_system_lib() -> Option<String> {
+fn find_leptonica_system_lib() -> Vec<String> {
     println!("cargo:rustc-link-lib=lept");
-    None
+    vec![]
 }
 
 fn main() {
@@ -71,7 +83,7 @@ fn main() {
 
     let mut bindings = bindgen::Builder::default().header("wrapper.h");
 
-    if let Some(include_path) = clang_extra_include {
+    for include_path in clang_extra_include {
         bindings = bindings.clang_arg(format!("-I{}", include_path));
     }
 
