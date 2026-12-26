@@ -1,6 +1,6 @@
 [package]
 name = "leptonica-sys"
-version = "0.4.11"
+version = "0.5.0"
 authors = ["Chris Couzens <ccouzens@gmail.com>"]
 edition = "2024"
 rust-version = "1.85"
