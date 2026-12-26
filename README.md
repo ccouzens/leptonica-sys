@@ -2,66 +2,92 @@
 
 Rust FFI bindings to [Leptonica](http://www.leptonica.org/).
 
-Types and functions generated from the functions listed in
-[allheaders.h](https://github.com/DanBloomberg/leptonica/blob/master/src/allheaders.h).
+Types and functions generated from [allheaders.h](https://github.com/DanBloomberg/leptonica/blob/master/src/allheaders.h).
 
-## Help wanted
-
-[Windows and Mac maintainers wanted](https://github.com/ccouzens/leptonica-sys/issues/17).
+CI tests on Linux (Ubuntu x86_64, Ubuntu arm64, Arch Linux), macOS (arm64), Windows (x64 `vcpkg` dynamic and static), and FreeBSD 14.
 
 ## Building
 
-This links to the C library Leptonica.
+This crate links to the C library Leptonica and uses `bindgen` (`libclang`) to generate bindings.
 
-On Fedora 30 the build dependencies can be installed by running:
+### Linux
+
+On Ubuntu / Debian and derivatives:
 
 ```bash
-sudo dnf install leptonica-devel clang
+sudo apt-get install libleptonica-dev clang libclang-dev pkg-config
 ```
 
-On Termux 2019 (Android, Android on Chromebooks) the additional dependencies can be installed by running:
+On Fedora:
+
+```bash
+sudo dnf install leptonica-devel clang pkgconf
+```
+
+On Arch Linux (the library name difference `-lleptonica` vs `-llept` is handled automatically via `pkg-config`):
+
+```bash
+sudo pacman -S leptonica clang pkgconf
+```
+
+*(If you installed Leptonica to a custom prefix, set `PKG_CONFIG_PATH=/path-to-lib/pkgconfig`.)*
+
+### macOS (Homebrew)
+
+```bash
+brew install leptonica pkg-config llvm
+BREW_PREFIX="$(brew --prefix)"
+export PKG_CONFIG_PATH="$BREW_PREFIX/opt/leptonica/lib/pkgconfig"
+export LLVM_CONFIG_PATH="$BREW_PREFIX/opt/llvm/bin/llvm-config"
+export LIBCLANG_PATH="$BREW_PREFIX/opt/llvm/lib"
+export BINDGEN_EXTRA_CLANG_ARGS="-I$BREW_PREFIX/include"
+```
+
+### FreeBSD
+
+```bash
+pkg install pkgconf llvm leptonica
+```
+
+If `clang-sys` cannot find `libclang.so`, set `LIBCLANG_PATH` to your installed LLVM `lib` directory (e.g. `/usr/local/llvm*/lib`).
+
+### Android (Termux)
 
 ```bash
 pkg install libclang leptonica-dev
 ```
 
-### Building on Windows
+### Windows
 
-On Windows, this library uses Microsoft's [vcpkg](https://github.com/microsoft/vcpkg) to provide leptonica.
+On Windows, this library uses Microsoft's [vcpkg](https://github.com/microsoft/vcpkg) to provide Leptonica.
 
-Please install [vcpkg](https://github.com/microsoft/vcpkg) and **set up user wide integration** or [vcpkg crate](https://crates.io/crates/vcpkg) won't be able to find the library.
-By default vcpkg installs 32 bit libraries. If you need 64 bit libraries then set following environment variable
-
-```cmd
-SET VCPKG_DEFAULT_TRIPLET=x64-windows
-```
-
-To install leptonica
+Please install [vcpkg](https://github.com/microsoft/vcpkg) and **set up user-wide integration** (`vcpkg integrate install`) or the [`vcpkg` crate](https://crates.io/crates/vcpkg) won't be able to find the library.
 
 ```cmd
 REM from the vcpkg directory
-.\vcpkg install leptonica
+
+REM 64 bit (dynamic)
+.\vcpkg install leptonica:x64-windows
+
+REM 64 bit (static)
+.\vcpkg install leptonica:x64-windows-static
 ```
 
-vcpkg allows building either dynamically or statically linked application
-
-if you prefer dynamic linking
+For dynamic linking:
 
 ```cmd
 SET VCPKGRS_DYNAMIC=true
 ```
 
-for statically linked libraries
+For statically linked libraries:
 
 ```cmd
 SET RUSTFLAGS=-Ctarget-feature=+crt-static
 ```
 
-If you prefer to compile tesseract yourself (Because, for example, you could not get vcpkg to build using clang-cl.exe), you can set these environment variables: `LEPTONICA_INCLUDE_PATH`, `LEPTONICA_LINK_PATHS` and `LEPTONICA_LINK_LIBS`.
+If you prefer to compile Leptonica yourself (for example, when using `clang-cl.exe`), set `LEPTONICA_INCLUDE_PATH`, `LEPTONICA_LINK_PATHS`, and `LEPTONICA_LINK_LIBS`:
 
-For example:
-
-```
+```cmd
 set LEPTONICA_INCLUDE_PATH=D:\leptonica\build\include
 set LEPTONICA_LINK_PATHS=D:\leptonica\build\lib
 set LEPTONICA_LINK_LIBS=leptonica-1.83.0
