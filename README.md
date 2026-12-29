@@ -1,10 +1,27 @@
 # leptonica-sys
 
-Rust FFI bindings to [Leptonica](http://www.leptonica.org/).
+[![crates.io](https://img.shields.io/crates/v/leptonica-sys.svg)](https://crates.io/crates/leptonica-sys)
+[![docs.rs](https://docs.rs/leptonica-sys/badge.svg)](https://docs.rs/leptonica-sys)
+[![CI](https://github.com/ccouzens/leptonica-sys/actions/workflows/rust.yml/badge.svg)](https://github.com/ccouzens/leptonica-sys/actions/workflows/rust.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Types and functions generated from [allheaders.h](https://github.com/DanBloomberg/leptonica/blob/master/src/allheaders.h).
+Raw Rust FFI bindings to the system [Leptonica](http://www.leptonica.org/) C library (`links = "lept"`), generated with `bindgen` from [allheaders.h](https://github.com/DanBloomberg/leptonica/blob/master/src/allheaders.h).
 
-CI tests on Linux (Ubuntu x86_64, Ubuntu arm64, Arch Linux), macOS (arm64), Windows (x64 `vcpkg` dynamic and static), and FreeBSD 14.
+For a safe, thin Rust wrapper over these bindings, use [`leptonica-plumbing`](https://crates.io/crates/leptonica-plumbing).
+
+## Ecosystem
+
+Part of a minimal, layered set of system-linked Rust bindings for Leptonica and Tesseract:
+
+```
+leptonica-sys ──┬──► leptonica-plumbing
+                │              │
+                └──► tesseract-sys ──► tesseract-plumbing
+```
+
+- **Rust edition:** 2024 (MSRV `1.85`)
+- **Build model:** Links against system Leptonica via `pkg-config` (Unix) or `vcpkg` (Windows); no build-time downloads
+- **CI:** Tested on Ubuntu (`x86_64` and `arm64`), Arch Linux, macOS (`arm64`), Windows (`x64` `vcpkg` dynamic and static), and FreeBSD 14, with Valgrind leak checks on `ubuntu-x86_64`
 
 ## Building
 
