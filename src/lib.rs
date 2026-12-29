@@ -7,15 +7,15 @@ include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
 #[cfg(test)]
 mod tests {
-    use super::{pixFreeData, pixGetHeight, pixGetWidth, pixRead};
+    use super::{pixDestroy, pixGetHeight, pixGetWidth, pixRead};
 
     #[test]
     fn image_size() {
         unsafe {
-            let image = pixRead(c"test image.png".as_ptr());
+            let mut image = pixRead(c"test image.png".as_ptr());
             assert_eq!(pixGetWidth(image), 1000);
             assert_eq!(pixGetHeight(image), 500);
-            pixFreeData(image);
+            pixDestroy(&mut image);
         }
     }
 
